@@ -2,6 +2,11 @@
 
 Tutte le modifiche rilevanti al progetto TreniRT (app Android).
 
+## 2026-12-27 — Orari corretti sui telefoni con un altro fuso orario
+
+### Corretto
+- **Ora selezionata mostrata sbagliata** ([#1](https://github.com/rglauco/TreniRT/issues/1)): su un telefono non impostato sul fuso italiano, l'ora scelta nel filtro compariva spostata (es. 06:36 diventava 05:36 a UTC+0). Il filtro usava l'ora giusta, era sbagliata la visualizzazione. Ora tutti gli orari dei treni sono mostrati in ora italiana.
+
 ## 2026-11-23 — Coincidenza migliore nella ricerca con cambio
 
 ### Corretto
@@ -257,3 +262,4 @@ Per questo l'accumulo in sessione (fix sopra) aiuta solo se l'app aveva **già v
 - v1.7.1 → v1.7.2: fix "errore di caricamento" su ViaggiaTreno (User-Agent da browser per aggirare il blocco Akamai).
 - v1.7.2 → v1.7.3: APK ridotta da 6,5 a 1,7 MB grazie a R8 (richiesto dalla review di F-Droid), Gson aggiornato a 2.13.2.
 - v1.7.3 → v1.7.4: ricerca con cambio treno: viene scelta la coincidenza che arriva prima a destinazione, non la prima trovata.
+- v1.7.4 → v1.7.5: orari dei treni sempre in ora italiana.
