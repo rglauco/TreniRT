@@ -371,7 +371,7 @@ fun StationSearchTab(state: UiState, vm: TreniViewModel) {
                     var arrival: Pair<String, String>? = null
                     var transfer: TransferPoint? = null
                     if (destStation != null && originStation != null) {
-                        val sdf = SimpleDateFormat("HH:mm", Locale.ITALIAN)
+                        val sdf = italianTimeFormat()
                         val searchedTime = train.compOrarioPartenzaZeroEffettivo ?: train.compOrarioArrivoZeroEffettivo
                             ?: train.compOrarioPartenza ?: train.compOrarioArrivo ?: "—"
                         val otherEndTime: String? = when {
@@ -480,10 +480,15 @@ fun TrainSearchTab(state: UiState, vm: TreniViewModel) {
     }
 }
 
+// Train times are always Italian local time, whatever time zone the phone is set to.
+private fun italianTimeFormat() = SimpleDateFormat("HH:mm", Locale.ITALIAN).apply {
+    timeZone = TimeZone.getTimeZone("Europe/Rome")
+}
+
 @Composable
 fun TimePickerField(currentTime: Date?, onTimeSet: (Date?) -> Unit) {
     var showDialog by remember { mutableStateOf(false) }
-    val timeStr = currentTime?.let { SimpleDateFormat("HH:mm", Locale.ITALIAN).format(it) } ?: stringResource(R.string.now)
+    val timeStr = currentTime?.let { italianTimeFormat().format(it) } ?: stringResource(R.string.now)
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(
@@ -766,7 +771,7 @@ fun TrainDetailScreen(detail: TrainDetail, isLoading: Boolean, onBack: () -> Uni
 
             if (detail.stazioneUltimoRilevamento.isNotEmpty() && detail.stazioneUltimoRilevamento != "--") {
                 val lastTime = if (detail.oraUltimoRilevamento > 0) {
-                    SimpleDateFormat("HH:mm", Locale.ITALIAN).format(Date(detail.oraUltimoRilevamento))
+                    italianTimeFormat().format(Date(detail.oraUltimoRilevamento))
                 } else null
                 Text(
                     if (lastTime != null) stringResource(R.string.last_detection_at_time, detail.stazioneUltimoRilevamento, lastTime)
@@ -825,7 +830,7 @@ fun StopRow(stop: TrainStop, currentDelay: Int, reached: StopReached, onStationC
         isPassed -> C.green
         else -> C.border
     }
-    val sdf = SimpleDateFormat("HH:mm", Locale.ITALIAN)
+    val sdf = italianTimeFormat()
     val platform = when {
         isOrigin -> stop.binarioEffettivoPartenzaDescrizione ?: stop.binarioProgrammatoPartenzaDescrizione
         isDest -> stop.binarioEffettivoArrivoDescrizione ?: stop.binarioProgrammatoArrivoDescrizione
