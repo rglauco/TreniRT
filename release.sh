@@ -9,10 +9,8 @@
 #     this version (content can't be auto-generated, so this is checked,
 #     not written, by the script).
 #
-# Once the F-Droid inclusion MR (43684) is merged, steps 7-11 (syncing the
-# fdroiddata fork) stop being necessary — F-Droid's bot will pick up new
-# tags on its own. Set SYNC_FDROIDDATA=0 to skip them, or just delete that
-# section of the script at that point.
+# F-Droid picks up new tags on its own (UpdateCheckMode: Tags), so nothing
+# has to be synced to fdroiddata.
 set -euo pipefail
 
 VERSION="${1:-}"
@@ -26,12 +24,6 @@ if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FDROIDDATA_DIR="${FDROIDDATA_DIR:-$HOME/fdroid/fdroiddata}"
-FDROID_BIN="${FDROID_BIN:-$HOME/.venv/bin/fdroid}"
-FDROID_BRANCH="${FDROID_BRANCH:-add-it-trenirt}"
-SYNC_FDROIDDATA="${SYNC_FDROIDDATA:-1}"
-APPID="it.trenirt"
-
 BUILD_GRADLE="$REPO_DIR/android/app/build.gradle.kts"
 CHANGELOG="$REPO_DIR/CHANGELOG.md"
 FDROID_YML="$REPO_DIR/.fdroid.yml"
@@ -121,35 +113,5 @@ git commit -m "Sync .fdroid.yml with the $VERSION release"
 
 echo "== Push su GitHub (commit + tag) =="
 git push origin main --follow-tags
-
-if [[ "$SYNC_FDROIDDATA" == "1" ]]; then
-  echo "== Aggiorno il fork fdroiddata =="
-  FDROID_METADATA="$FDROIDDATA_DIR/metadata/${APPID}.yml"
-
-  if [[ -n "$(git -C "$FDROIDDATA_DIR" status --porcelain)" ]]; then
-    echo "Ci sono modifiche non committate in $FDROIDDATA_DIR — sistemale prima manualmente." >&2
-    git -C "$FDROIDDATA_DIR" status -s >&2
-    exit 1
-  fi
-  git -C "$FDROIDDATA_DIR" checkout "$FDROID_BRANCH"
-
-  update_fdroid_yaml "$FDROID_METADATA" "$VERSION" "$NEW_CODE" "$RELEASE_HASH"
-
-  echo "== fdroid rewritemeta + lint =="
-  (cd "$FDROIDDATA_DIR" && "$FDROID_BIN" rewritemeta "$APPID")
-  if ! (cd "$FDROIDDATA_DIR" && "$FDROID_BIN" lint "$APPID"); then
-    echo "Il lint ha trovato problemi — controlla $FDROID_METADATA prima di committare." >&2
-    exit 1
-  fi
-
-  git -C "$FDROIDDATA_DIR" add "metadata/${APPID}.yml"
-  git -C "$FDROIDDATA_DIR" commit -m "Add build entry for TreniRT $VERSION"
-
-  echo
-  echo "Fatto in locale. Esegui tu il push (l'autenticazione GitLab non è disponibile qui):"
-  echo
-  echo "  cd $FDROIDDATA_DIR && git push origin $FDROID_BRANCH"
-  echo
-fi
 
 echo "== Rilascio $VERSION completato =="
