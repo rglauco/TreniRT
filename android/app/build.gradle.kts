@@ -22,8 +22,8 @@ android {
         applicationId = "it.trenirt"
         minSdk = 26
         targetSdk = 34
-        versionCode = 35
-        versionName = "1.7.4"
+        versionCode = 36
+        versionName = "1.7.5"
     }
 
     signingConfigs {
